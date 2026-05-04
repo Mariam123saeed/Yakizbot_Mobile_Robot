@@ -12,25 +12,29 @@
  * ================================================================ */
 
 /* ── Encoder 1 — Motor FL (front-left) ───────────────────────── */
-#define ENCODER1_PIN_A   0
-#define ENCODER1_PIN_B   1
+#define ENCODER1_PIN_A 18
+#define ENCODER1_PIN_B 19
 
 /* ── Encoder 2 — Motor RL (rear-left) ────────────────────────── */
-#define ENCODER2_PIN_A   2
-#define ENCODER2_PIN_B   3
+#define ENCODER2_PIN_A 20
+#define ENCODER2_PIN_B 21
 
 /* ── Encoder 3 — Motor FR (front-right) ──────────────────────── */
-#define ENCODER3_PIN_A   14
-#define ENCODER3_PIN_B   15
+#define ENCODER3_PIN_A   22
+#define ENCODER3_PIN_B   26
 
 /* ── Encoder 4 — Motor RR (rear-right) ───────────────────────── */
-#define ENCODER4_PIN_A   16
-#define ENCODER4_PIN_B   17
+#define ENCODER4_PIN_A   27
+#define ENCODER4_PIN_B   28
 
-/* ================================================================
+/***************************************************************
  * Encoder Parameters
- * ================================================================ */
-#define ENCODER_CPR      330     /**< Counts per revolution        */
-#define WHEEL_RADIUS_CM  3.5f   /**< Wheel radius in cm           */
+ ***************************************************************/
+
+// Encoder counts per revolution (CPR)
+#define ENCODER_CPR 374
+
+// Radius of the wheel in centimeters
+#define WHEEL_RADIUS_CM 4.25f
 
 #endif // ENCODER_CONFIG_HPP

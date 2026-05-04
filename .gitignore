@@ -1,3 +1,7 @@
+uros_ws/
+build/
+install/
+log/
 build/
 *.o
 *.elf
