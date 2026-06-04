@@ -11,6 +11,7 @@
 #include <geometry_msgs/msg/twist.h>
 #include "sensor_msgs/msg/imu.h"
 #include <std_msgs/msg/float32.h>
+#include <std_msgs/msg/float32_multi_array.h>
 
 
 /* Pico */
@@ -33,6 +34,7 @@ extern "C" {
 rcl_subscription_t cmd_vel_sub;
 geometry_msgs__msg__Twist cmd_vel_msg;
 
+
 // micro-ROS objects 
 /* Publishers */
 rcl_publisher_t imu_pub;
@@ -42,6 +44,9 @@ rcl_publisher_t right_speed_pub;
 
 rcl_publisher_t left_rpm_pub;
 rcl_publisher_t right_rpm_pub;
+
+rcl_publisher_t encoder_pos_pub;
+std_msgs__msg__Float32MultiArray encoder_pos_msg;
 
 
 /* Messages */
@@ -147,6 +152,12 @@ void control_timer_callback(rcl_timer_t * timer, int64_t last_call_time)
 
     float rpm_FR        = svc_enc_FR.encoderGetRPM();
     float rpm_RR        = svc_enc_RR.encoderGetRPM();
+
+    // positions
+    float pos_FL = svc_enc_FL.encoderGetPositionRad();
+    float pos_RL = svc_enc_RL.encoderGetPositionRad();
+    float pos_FR = svc_enc_FR.encoderGetPositionRad();
+    float pos_RR = svc_enc_RR.encoderGetPositionRad();
     
 
     // Fill messages
@@ -155,6 +166,13 @@ void control_timer_callback(rcl_timer_t * timer, int64_t last_call_time)
 
     left_rpm_msg.data    = (rpm_FL + rpm_RL) / 2.0f;
     right_rpm_msg.data   = (rpm_FR + rpm_RR) / 2.0f;
+
+    encoder_pos_msg.data.data[0] = pos_FL;
+    encoder_pos_msg.data.data[1] = pos_RL;
+    encoder_pos_msg.data.data[2] = pos_FR;
+    encoder_pos_msg.data.data[3] = pos_RR;
+
+    encoder_pos_msg.data.size = 4;
 
     // Publish all
     rcl_ret_t ret;
@@ -181,6 +199,12 @@ void control_timer_callback(rcl_timer_t * timer, int64_t last_call_time)
     if (ret != RCL_RET_OK)
     {
         printf("Failed to publish right RPM.\n");
+    }
+
+    ret = rcl_publish(&encoder_pos_pub, &encoder_pos_msg, NULL);
+    if (ret != RCL_RET_OK)
+    {
+       printf("Failed to publish encoder positions.\n");
     }
 
 }
@@ -276,7 +300,7 @@ void RobotSystem::init_ros()
         &cmd_vel_sub,
         &node,
         ROSIDL_GET_MSG_TYPE_SUPPORT(geometry_msgs, msg, Twist),
-        "cmd_vel"
+        "/cmd_vel"
     );
 
     // Publishers
@@ -295,12 +319,21 @@ void RobotSystem::init_ros()
     rclc_publisher_init_default(&right_rpm_pub, &node,
         ROSIDL_GET_MSG_TYPE_SUPPORT(std_msgs, msg, Float32), "right_wheel_rpm");
 
+    rclc_publisher_init_default(&encoder_pos_pub,&node,
+        ROSIDL_GET_MSG_TYPE_SUPPORT(std_msgs, msg, Float32MultiArray),"encoder_positions");    
+
+    std_msgs__msg__Float32MultiArray__init(&encoder_pos_msg);
+
+    encoder_pos_msg.data.capacity = 4;
+    encoder_pos_msg.data.size = 4;
+    encoder_pos_msg.data.data = (float*) malloc(4 * sizeof(float));       
+
     // Timers
     rclc_timer_init_default(&control_timer, &support,
-        RCL_MS_TO_NS(150), control_timer_callback);
+        RCL_MS_TO_NS(100), control_timer_callback);
 
     rclc_timer_init_default(&imu_timer, &support,
-        RCL_MS_TO_NS(20), imu_timer_callback);
+        RCL_MS_TO_NS(100), imu_timer_callback);
 
     // Executor
     rclc_executor_init(&executor, &support.context, 3, &allocator);

@@ -101,3 +101,4 @@ float EncoderService::encoderGetDistanceCm() const { return _distanceCm; }
 
 // Returns total number of rotations calculated from ticks
 float EncoderService::encoderGetRotations() const { return _currentTicks / static_cast<float>(ENCODER_CPR); }
+float EncoderService::encoderGetPositionRad() const { return (_currentTicks / static_cast<float>(ENCODER_CPR)) * 2.0f * 3.1415926f; }

@@ -1,5 +1,5 @@
-#ifndef ROBOTSYSTEM_HPP
-#define ROBOTSYSTEM_HPP
+#ifndef ROBOT_CONTROL_HPP
+#define ROBOT_CONTROL_HPP
 
 class RobotSystem
 {
@@ -13,4 +13,4 @@ private:
     void init_ros();
 };
 
-#endif // ROBOTSYSTEM_HPP
+#endif // ROBOT_CONTROL_HPP
